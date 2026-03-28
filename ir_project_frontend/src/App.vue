@@ -7,12 +7,9 @@
           <h1
             class="text-5xl font-serif font-black text-stone-800 tracking-tight"
           >
-            Gourmet Search Engine
+            Gourmet Search
           </h1>
         </div>
-        <p class="text-stone-500 text-lg font-medium">
-          Find your perfect recipe powered by Vue 3 & Elasticsearch
-        </p>
       </header>
 
       <div class="max-w-3xl mx-auto mb-16">
