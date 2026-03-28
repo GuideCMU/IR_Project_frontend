@@ -34,7 +34,10 @@
         class="mt-auto pt-3 border-t border-stone-100 flex items-center justify-between"
       >
         <div
-          class="flex items-center gap-1 text-[#C05A3A] font-semibold text-sm"
+          :class="[
+            'flex items-center gap-1 font-semibold text-sm transition-colors',
+            timeColorClass,
+          ]"
         >
           <svg
             class="w-4 h-4"
@@ -51,8 +54,24 @@
           </svg>
           {{ item.minutes }} mins
         </div>
-        <div class="text-stone-400 text-xs font-medium">
-          ID: {{ item.recipe_id }}
+
+        <div
+          class="flex items-center gap-1 text-stone-400 text-xs font-medium group-hover:text-[#C05A3A] transition-colors"
+        >
+          <svg
+            class="w-4 h-4"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
+            ></path>
+          </svg>
+          {{ item.review_count || 0 }} Reviews
         </div>
       </div>
     </div>
@@ -66,7 +85,6 @@ export default {
   },
   data() {
     return {
-      // ใช้รูปสำรองที่ไฟล์เล็กและโหลดไว
       fallbackImage:
         "https://images.unsplash.com/photo-1495195134817-a1a18bc0ca55?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=60",
       imageFailed: false,
@@ -85,6 +103,17 @@ export default {
         return this.fallbackImage;
       }
       return url;
+    },
+    // 🌟 ฟังก์ชันคำนวณสีตามเวลา (Minutes)
+    timeColorClass() {
+      const mins = this.item.minutes;
+      if (mins <= 30) {
+        return "text-emerald-600"; // เขียว (เร็ว)
+      } else if (mins <= 60) {
+        return "text-amber-500"; // ส้ม/เหลืองเข้ม (ปานกลาง)
+      } else {
+        return "text-rose-600"; // แดง (นาน)
+      }
     },
   },
   methods: {
