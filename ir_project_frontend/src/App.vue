@@ -13,14 +13,20 @@
       </header>
 
       <div class="max-w-3xl mx-auto mb-16">
-        <SearchBar @do-search="handleSearch" />
+        <SearchBar ref="searchBar" @do-search="handleSearch" />
 
         <div v-if="stats" class="mt-6 text-center">
           <span
+            v-if="isRandom"
+            class="text-stone-500 font-serif text-xl italic"
+          >
+            ✨ Today's Featured Recipes ✨
+          </span>
+          <span
+            v-else
             class="bg-white px-6 py-2 rounded-full shadow-sm border border-stone-200 text-sm font-medium text-stone-500 inline-block"
           >
-            Found <b class="text-[#C05A3A]">{{ stats.total }}</b> results in
-            <b class="text-[#C05A3A]">{{ stats.time.toFixed(4) }}</b> seconds 👩‍🍳
+            Found <b class="text-[#C05A3A]">{{ stats.total }}</b>
           </span>
         </div>
       </div>
@@ -73,8 +79,34 @@ export default {
       selectedRecipe: null,
       reviews: [],
       loadingReviews: false,
+      isRandom: false, // 🌟 เพิ่มตัวแปรเช็กว่านี่คือผลสุ่มหรือผลค้นหา
     };
   },
+
+  // 🌟 เพิ่มฟังก์ชัน mounted() ตรงนี้! มันจะทำงานอัตโนมัติเมื่อเปิดเว็บครั้งแรก
+  mounted() {
+    // ลิสต์คำค้นหาเด็ดๆ เอาไว้สุ่ม
+    const randomKeywords = [
+      "chicken",
+      "spicy",
+      "beef",
+      "salad",
+      "pasta",
+      "curry",
+      "soup",
+      "cheese",
+      "garlic",
+    ];
+
+    // สุ่มเลือกมา 1 คำ
+    const randomWord =
+      randomKeywords[Math.floor(Math.random() * randomKeywords.length)];
+
+    // สั่งให้ค้นหาเลย!
+    this.isRandom = true;
+    this.handleSearch(randomWord);
+  },
+
   methods: {
     async handleSearch(searchQuery) {
       this.loading = true;
@@ -92,6 +124,10 @@ export default {
         alert("Cannot connect to Backend API.");
       } finally {
         this.loading = false;
+        // ถ้าพิมพ์ค้นหาเอง ให้ปรับ isRandom เป็น false
+        if (this.$refs.searchBar && this.$refs.searchBar.query !== "") {
+          this.isRandom = false;
+        }
       }
     },
     async handleOpenReview(recipe) {
