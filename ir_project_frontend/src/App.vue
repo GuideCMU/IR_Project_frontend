@@ -63,6 +63,7 @@
 import SearchBar from "./components/SearchBar.vue";
 import RecipeCard from "./components/RecipeCard.vue";
 import ReviewModal from "./components/ReviewModal.vue";
+import { authStore } from "./authStore";
 
 export default {
   components: { SearchBar, RecipeCard, ReviewModal },
