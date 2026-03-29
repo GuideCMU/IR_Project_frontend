@@ -18,18 +18,35 @@
           >
         </router-link>
 
-        <div
-          v-if="authStore.isLoggedIn"
-          class="flex items-center bg-white border border-stone-200 pl-2 pr-4 py-1.5 rounded-full shadow-sm"
-        >
+        <div class="flex items-center">
           <div
-            class="w-8 h-8 rounded-full bg-stone-800 flex items-center justify-center text-white text-[10px] font-black uppercase"
+            v-if="authStore.isLoggedIn"
+            class="flex items-center bg-white border border-stone-200 pl-2 pr-4 py-1.5 rounded-full shadow-sm"
           >
-            {{ authStore.username.charAt(0) }}
+            <div
+              class="w-8 h-8 rounded-full bg-stone-800 flex items-center justify-center text-white text-[10px] font-black uppercase"
+            >
+              {{ authStore.username.charAt(0) }}
+            </div>
+            <span class="ml-3 text-xs font-black text-stone-800">{{
+              authStore.username
+            }}</span>
           </div>
-          <span class="ml-3 text-xs font-black text-stone-800 mr-4">{{
-            authStore.username
-          }}</span>
+
+          <div v-else class="flex items-center gap-4">
+            <router-link
+              to="/login"
+              class="text-xs font-black tracking-widest text-stone-500 hover:text-[#C05A3A] transition-colors"
+            >
+              LOGIN
+            </router-link>
+            <router-link
+              to="/login"
+              class="bg-[#C05A3A] text-white text-xs font-black tracking-widest px-6 py-2.5 rounded-full shadow-md shadow-orange-100 hover:bg-[#A34A2E] hover:shadow-lg hover:-translate-y-0.5 transition-all"
+            >
+              REGISTER
+            </router-link>
+          </div>
         </div>
       </div>
     </nav>
