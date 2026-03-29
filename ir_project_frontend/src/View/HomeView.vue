@@ -5,7 +5,7 @@
         <h1
           class="text-5xl font-serif font-black text-stone-800 tracking-tight"
         >
-          🍳 Gourmet Search
+          Gourmet Search
         </h1>
       </header>
 
