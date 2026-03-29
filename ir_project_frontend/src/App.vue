@@ -1,5 +1,5 @@
 <template>
-  <div id="app" class="bg-[#FDFBF7] min-h-screen relative">
+  <div id="app" class="bg-[#FDFBF7] min-h-screen relative font-sans">
     <nav
       class="bg-white/70 backdrop-blur-lg sticky top-0 z-40 border-b border-stone-100"
     >
@@ -37,7 +37,6 @@
                 authStore.username
               }}</span>
             </div>
-            <div class="h-6 w-[1px] bg-stone-200 mx-2"></div>
             <button
               @click="authStore.logout()"
               class="text-xs font-bold text-rose-500 hover:text-rose-600 transition-colors uppercase tracking-wider"
@@ -45,6 +44,7 @@
               Logout
             </button>
           </div>
+
           <div v-else class="flex items-center gap-2">
             <router-link
               to="/login"
@@ -63,165 +63,64 @@
 
     <router-view />
 
-    <button
+    <div
       v-if="authStore.isLoggedIn"
-      @click="showBookmarks = true"
-      class="fixed bottom-8 right-8 z-40 bg-[#C05A3A] text-white px-6 py-4 rounded-full shadow-2xl shadow-orange-900/30 flex items-center gap-3 hover:bg-[#a64d32] hover:-translate-y-1 hover:scale-105 transition-all duration-300 group outline-none"
+      class="fixed bottom-8 right-8 z-40 flex flex-col gap-4 items-end"
     >
-      <span class="text-2xl drop-shadow-sm group-hover:animate-bounce">🔖</span>
-      <span class="font-bold text-lg hidden md:block tracking-wide"
-        >My Folders</span
+      <button
+        @click="showBookmarkViewer = true"
+        class="bg-amber-400 text-white px-6 py-4 rounded-full shadow-2xl flex items-center gap-3 hover:bg-amber-500 hover:-translate-y-1 transition-all duration-300 group outline-none"
       >
-    </button>
+        <span class="text-2xl drop-shadow-sm group-hover:animate-spin">⭐</span>
+        <span class="font-bold text-lg hidden md:block tracking-wide"
+          >Top Rated</span
+        >
+      </button>
 
-    <transition name="fade">
-      <div
-        v-if="showBookmarks"
-        class="fixed inset-0 bg-stone-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4"
-        @click.self="showBookmarks = false"
+      <button
+        @click="showFolders = true"
+        class="bg-[#C05A3A] text-white px-6 py-4 rounded-full shadow-2xl flex items-center gap-3 hover:bg-[#a64d32] hover:-translate-y-1 transition-all duration-300 group outline-none"
       >
-        <transition name="pop-in">
-          <div
-            v-if="showBookmarks"
-            class="bg-[#FDFBF7] rounded-[2rem] max-w-6xl w-full max-h-[90vh] flex flex-col shadow-2xl relative overflow-hidden"
-          >
-            <button
-              @click="showBookmarks = false"
-              class="absolute top-6 right-6 z-20 bg-white/50 hover:bg-white text-stone-800 w-10 h-10 rounded-full flex items-center justify-center text-2xl transition shadow-sm border border-stone-200"
-            >
-              &times;
-            </button>
+        <span class="text-2xl group-hover:animate-bounce">📂</span>
+        <span class="font-bold text-lg hidden md:block tracking-wide"
+          >Manage Folders</span
+        >
+      </button>
+    </div>
 
-            <div
-              class="px-10 py-8 border-b border-stone-200 bg-white sticky top-0 z-10"
-            >
-              <h2
-                class="text-3xl font-serif font-black text-stone-800 flex items-center gap-3"
-              >
-                🔖 My Saved Recipes
-              </h2>
-              <p class="text-stone-500 font-medium mt-2 text-sm">
-                All your bookmarked recipes across every folder, ranked by your
-                personal rating.
-              </p>
-            </div>
+    <FolderManager :is-open="showFolders" @close="showFolders = false" />
 
-            <div class="p-10 overflow-y-auto flex-grow">
-              <div
-                v-if="loadingBookmarks"
-                class="text-center py-20 text-stone-400 font-medium animate-pulse text-xl"
-              >
-                🥘 Simmering your saved recipes...
-              </div>
-
-              <div
-                v-else-if="bookmarks.length === 0"
-                class="text-center py-20 text-stone-400"
-              >
-                <span class="text-6xl block mb-6">📭</span>
-                <p class="font-bold text-2xl text-stone-600 mb-2">
-                  No recipes saved yet
-                </p>
-                <p class="text-base">
-                  Explore the search page and bookmark your favorites!
-                </p>
-                <button
-                  @click="showBookmarks = false"
-                  class="mt-6 bg-stone-800 text-white px-6 py-3 rounded-xl font-bold hover:bg-black transition"
-                >
-                  Go Search
-                </button>
-              </div>
-
-              <div
-                v-else
-                class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8"
-              >
-                <RecipeCard
-                  v-for="bm in bookmarks"
-                  :key="bm.id"
-                  :item="bm"
-                  @open-review="handleOpenRecipe"
-                />
-              </div>
-            </div>
-          </div>
-        </transition>
-      </div>
-    </transition>
+    <BookmarkViewer
+      :is-open="showBookmarkViewer"
+      @close="showBookmarkViewer = false"
+    />
   </div>
 </template>
 
 <script setup>
-import { ref, watch } from "vue";
-import axios from "axios";
+import { ref } from "vue";
 import { authStore } from "./authStore";
-import RecipeCard from "./components/RecipeCard.vue";
+import FolderManager from "./components/FolderManager.vue";
+import BookmarkViewer from "./components/BookmarkViewer.vue";
 
-// State management for the Modal
-const showBookmarks = ref(false);
-const bookmarks = ref([]);
-const loadingBookmarks = ref(false);
-
-// Watch for the modal opening to fetch fresh data
-watch(showBookmarks, async (isOpen) => {
-  if (isOpen) {
-    // Prevent background scrolling when modal is open
-    document.body.style.overflow = "hidden";
-    await fetchBookmarks();
-  } else {
-    // Restore background scrolling when modal is closed
-    document.body.style.overflow = "auto";
-  }
-});
-
-// Fetch and rank bookmarks
-const fetchBookmarks = async () => {
-  loadingBookmarks.value = true;
-  try {
-    // 🌟 Use Port 5001
-    const res = await axios.get("http://127.0.0.1:5001/bookmarks", {
-      headers: { Authorization: `Bearer ${authStore.token}` },
-    });
-
-    // Sort by rating (Highest to Lowest) for UC-006
-    const sortedData = res.data.sort((a, b) => b.rating - a.rating);
-
-    // Map database fields to the Card props
-    bookmarks.value = sortedData.map((b) => ({
-      recipe_id: b.recipe_id,
-      title: b.recipe_title,
-      image_url: b.recipe_image,
-      rating: b.rating, // This shows YOUR personal rating
-      category: "Saved 🔖",
-      minutes: "-",
-    }));
-  } catch (err) {
-    console.error("Error fetching bookmarks:", err);
-  } finally {
-    loadingBookmarks.value = false;
-  }
-};
-
-// Handle clicks on cards inside the modal
-const handleOpenRecipe = (recipe) => {
-  // If you want it to open another modal, you can emit an event or route here.
-  // For now, it alerts the user to confirm the click works.
-  alert(`You clicked: ${recipe.title}`);
-};
+// สถานะการเปิด/ปิดหน้าต่าง Modal
+const showFolders = ref(false);
+const showBookmarkViewer = ref(false);
 </script>
 
 <style>
-/* Reset default styling */
+/* Global Resets & Transitions */
 body {
   margin: 0;
   padding: 0;
+  font-family: "Inter", sans-serif;
 }
+
 .no-underline {
   text-decoration: none !important;
 }
 
-/* Modal Transitions */
+/* Modal Animations Shared Globally */
 .fade-enter-active,
 .fade-leave-active {
   transition: opacity 0.3s ease;
