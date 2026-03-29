@@ -36,7 +36,19 @@
     </div>
 
     <div class="p-5 flex flex-col flex-grow bg-white">
-      <div class="w-8 h-1 bg-[#C05A3A] rounded-full mb-3"></div>
+      <div class="flex items-center justify-between mb-3">
+        <div class="w-8 h-1 bg-[#C05A3A] rounded-full"></div>
+
+        <span
+          v-if="
+            item.category && item.category !== 'nan' && item.category !== 'None'
+          "
+          class="text-[10px] font-bold uppercase tracking-wider text-[#C05A3A] bg-orange-50 px-2 py-1 rounded-md"
+        >
+          {{ item.category }}
+        </span>
+      </div>
+
       <h4
         class="text-xl font-serif font-bold text-stone-800 leading-snug mb-3 line-clamp-2"
       >

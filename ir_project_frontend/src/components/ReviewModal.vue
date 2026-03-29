@@ -20,11 +20,23 @@
         <div
           class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"
         ></div>
-        <div class="absolute bottom-6 left-6 text-white">
-          <h3 class="text-3xl font-serif font-black mb-2">
+        <div class="absolute bottom-6 left-6 text-white pr-6">
+          <h3 class="text-3xl font-serif font-black mb-3">
             {{ recipe.title }}
           </h3>
-          <div class="flex gap-2">
+
+          <div class="flex flex-wrap gap-2">
+            <span
+              v-if="
+                recipe.category &&
+                recipe.category !== 'nan' &&
+                recipe.category !== 'None'
+              "
+              class="bg-stone-800/60 backdrop-blur-md border border-stone-500/50 px-3 py-1 rounded-xl text-sm font-bold shadow-sm text-stone-100"
+            >
+              🏷️ {{ recipe.category }}
+            </span>
+
             <span
               class="bg-[#C05A3A] px-3 py-1 rounded-xl text-sm font-bold shadow-sm"
               >⏱️ {{ recipe.minutes }} mins</span
@@ -84,20 +96,16 @@ export default {
   props: ["recipe"],
   data() {
     return {
-      tab: "r",
       fallback:
         "https://images.unsplash.com/photo-1495521821757-a1efb6729352?auto=format&fit=crop&q=80&w=800",
     };
   },
-
-  // 🌟 1. ตอนที่ Modal ถูกเปิดขึ้นมา (โผล่เข้ามาในจอ)
+  // ล็อกไม่ให้ข้างหลังเลื่อนได้ตอนเปิด Modal
   mounted() {
-    document.body.style.overflow = "hidden"; // ล็อก body ไม่ให้ scroll ได้
+    document.body.style.overflow = "hidden";
   },
-
-  // 🌟 2. ตอนที่ Modal ถูกปิดทิ้งไป (หายไปจากจอ)
   unmounted() {
-    document.body.style.overflow = "auto"; // คืนค่าให้ body กลับมา scroll ได้ปกติ
+    document.body.style.overflow = "auto";
   },
 };
 </script>
