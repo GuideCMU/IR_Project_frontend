@@ -14,19 +14,7 @@
       >
         <div class="max-w-3xl mx-auto">
           <SearchBar ref="searchBar" @do-search="handleSearch" />
-          <div v-if="stats" class="mt-4 text-center">
-            <span
-              v-if="isRandom"
-              class="text-stone-400 font-serif text-lg italic"
-              >✨ Today's Featured Recipes ✨</span
-            >
-            <span
-              v-else
-              class="bg-white/50 px-4 py-1 rounded-full border border-stone-200 text-[11px] font-bold text-stone-400 uppercase tracking-widest inline-block shadow-sm"
-            >
-              Found {{ stats.total }} results
-            </span>
-          </div>
+          <div v-if="stats" class="mt-4 text-center"></div>
         </div>
       </div>
 
@@ -64,6 +52,7 @@
 import SearchBar from "../components/SearchBar.vue";
 import RecipeCard from "../components/RecipeCard.vue";
 import ReviewModal from "../components/ReviewModal.vue";
+import { authStore } from "../authStore";
 
 export default {
   components: { SearchBar, RecipeCard, ReviewModal },

@@ -1,118 +1,80 @@
 <template>
-  <div class="bg-[#FDFBF7] min-h-screen font-sans text-stone-800 pb-20">
-    <div class="max-w-7xl mx-auto px-4">
-      <header class="text-center pt-16 pb-8">
-        <h1
-          class="text-5xl font-serif font-black text-stone-800 tracking-tight"
-        >
-          🍳 Gourmet Search
-        </h1>
-      </header>
-
+  <div id="app" class="bg-[#FDFBF7] min-h-screen">
+    <nav
+      class="bg-white/70 backdrop-blur-lg sticky top-0 z-50 border-b border-stone-100"
+    >
       <div
-        class="sticky top-0 z-40 bg-[#FDFBF7]/80 backdrop-blur-md py-6 -mx-4 px-4 mb-12 border-b border-transparent transition-all"
+        class="max-w-7xl mx-auto px-6 h-20 flex justify-between items-center"
       >
-        <div class="max-w-3xl mx-auto">
-          <SearchBar ref="searchBar" @do-search="handleSearch" />
-          <div v-if="stats" class="mt-4 text-center">
-            <span
-              v-if="isRandom"
-              class="text-stone-400 font-serif text-lg italic"
-              >✨ Today's Featured Recipes ✨</span
+        <router-link to="/" class="flex items-center gap-2 no-underline group">
+          <span class="text-xl">🍳</span>
+
+          <span
+            class="text-2xl font-serif font-black text-stone-800 tracking-tighter"
+            >Gourmet</span
+          >
+        </router-link>
+
+        <div class="flex items-center gap-4">
+          <div
+            v-if="authStore.isLoggedIn"
+            class="flex items-center bg-white border border-stone-200 pl-2 pr-4 py-1.5 rounded-full shadow-sm hover:shadow-md transition-shadow"
+          >
+            <div
+              class="w-9 h-9 rounded-full bg-stone-800 flex items-center justify-center text-white text-sm font-bold uppercase tracking-tighter mr-3"
             >
-            <span
-              v-else
-              class="bg-white/50 px-4 py-1 rounded-full border border-stone-200 text-[11px] font-bold text-stone-400 uppercase tracking-widest inline-block shadow-sm"
+              {{ authStore.username.charAt(0) }}
+            </div>
+
+            <div class="flex flex-col mr-4">
+              <span
+                class="text-[10px] uppercase tracking-widest text-stone-400 font-bold leading-none mb-1"
+                >Welcome</span
+              >
+              <span class="text-sm font-bold text-stone-800 leading-none">{{
+                authStore.username
+              }}</span>
+            </div>
+
+            <div class="h-6 w-[1px] bg-stone-200 mx-2"></div>
+
+            <button
+              @click="authStore.logout()"
+              class="text-xs font-bold text-rose-500 hover:text-rose-600 transition-colors uppercase tracking-wider"
             >
-              Found {{ stats.total }} results
-            </span>
+              Logout
+            </button>
+          </div>
+
+          <div v-else class="flex items-center gap-2">
+            <router-link
+              to="/login"
+              class="text-stone-600 font-bold text-sm px-5 py-2.5 rounded-xl hover:bg-stone-100 transition no-underline"
+            >
+              Sign In
+            </router-link>
+            <router-link
+              to="/register"
+              class="bg-stone-800 text-white px-6 py-2.5 rounded-xl font-bold text-sm hover:bg-black transition shadow-lg shadow-stone-200 no-underline"
+            >
+              Register
+            </router-link>
           </div>
         </div>
       </div>
+    </nav>
 
-      <div
-        v-if="loading"
-        class="text-center py-20 text-stone-400 text-xl font-medium animate-pulse"
-      >
-        🥘 Simmering...
-      </div>
-      <div
-        v-else
-        class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8"
-      >
-        <RecipeCard
-          v-for="recipe in recipes"
-          :key="recipe.recipe_id"
-          :item="recipe"
-          @open-review="handleOpenReview"
-        />
-      </div>
-
-      <ReviewModal
-        v-if="showModal"
-        :recipe="selectedRecipe"
-        :reviews="reviews"
-        :is-loading="loadingReviews"
-        @close="showModal = false"
-      />
-    </div>
+    <router-view />
   </div>
 </template>
 
-<script>
-import SearchBar from "./components/SearchBar.vue";
-import RecipeCard from "./components/RecipeCard.vue";
-import ReviewModal from "./components/ReviewModal.vue";
+<script setup>
+// อยู่ที่เดียวกัน ใช้ ./ ได้เลย
 import { authStore } from "./authStore";
-
-export default {
-  components: { SearchBar, RecipeCard, ReviewModal },
-  data() {
-    return {
-      recipes: [],
-      stats: null,
-      loading: false,
-      showModal: false,
-      selectedRecipe: null,
-      reviews: [],
-      loadingReviews: false,
-      isRandom: false,
-    };
-  },
-  mounted() {
-    const kw = ["chicken", "spicy", "beef", "pasta", "curry"];
-    this.isRandom = true;
-    this.handleSearch(kw[Math.floor(Math.random() * kw.length)]);
-  },
-  methods: {
-    async handleSearch(q) {
-      this.loading = true;
-      try {
-        const res = await fetch(
-          `http://127.0.0.1:5001/search_recipes?query=${encodeURIComponent(q)}&size=60`,
-        );
-        const data = await res.json();
-        if (data.status === "success") {
-          this.recipes = data.results;
-          this.stats = { total: data.total_hit, time: data.elapse };
-        }
-      } finally {
-        this.loading = false;
-        if (this.$refs.searchBar && this.$refs.searchBar.query !== "")
-          this.isRandom = false;
-      }
-    },
-    async handleOpenReview(r) {
-      this.selectedRecipe = r;
-      this.showModal = true;
-      this.loadingReviews = true;
-      const res = await fetch(
-        `http://127.0.0.1:5001/get_reviews?recipe_id=${r.recipe_id}`,
-      );
-      const data = await res.json();
-      this.reviews = data.results;
-      this.loadingReviews = false;
-    },
-  },
-};
 </script>
+
+<style>
+.no-underline {
+  text-decoration: none !important;
+}
+</style>
