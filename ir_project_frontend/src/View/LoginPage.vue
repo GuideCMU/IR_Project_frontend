@@ -44,37 +44,37 @@
 </template>
 
 <script>
-// จากเดิมอาจจะเป็น ../authStore
-import { authStore } from "../authStore"; // ถอยออกไป 1 ชั้นจากโฟลเดอร์ View
+import { authStore } from "../authStore";
 
 export default {
+  name: "LoginView",
   data() {
-    return { username: "", password: "" };
+    return {
+      username: "",
+      password: "",
+    };
   },
   methods: {
     async handleLogin() {
       try {
-        const params = new URLSearchParams();
-        params.append("username", this.username);
-        params.append("password", this.password);
+        // 🌟 Use the centralized login method from authStore
+        // This handles the correct Port (5001) and Token storage automatically
+        await authStore.login(this.username, this.password);
 
-        const res = await fetch("http://localhost:8000/login", {
-          method: "POST",
-          body: params,
-        });
-
-        const data = await res.json();
-        if (res.ok) {
-          authStore.saveLogin(
-            data.access_token,
-            data.username || this.username,
-          );
-          this.$router.push("/");
-        } else {
-          alert(data.detail || "Login failed");
-        }
+        // If login is successful, redirect to Home
+        console.log("Login successful, redirecting to home...");
+        this.$router.push("/");
       } catch (err) {
-        alert("Cannot connect to server");
+        console.error("Login Error:", err);
+
+        // Handle specific error messages
+        if (err.response && err.response.status === 401) {
+          alert("Invalid username or password");
+        } else {
+          alert(
+            "Connection error: Please ensure the backend is running on port 5001",
+          );
+        }
       }
     },
   },

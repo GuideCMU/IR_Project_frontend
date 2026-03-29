@@ -242,16 +242,16 @@ export default {
       const folderName = prompt(
         "Enter new folder name (e.g., Healthy, Pasta):",
       );
-
       if (!folderName) return;
+
+      // 🌟 ADD THIS LINE to check if the token exists!
+      console.log("MY TOKEN IS:", this.authStore.token);
 
       try {
         await axios.post(
           `http://127.0.0.1:5001/folders?name=${encodeURIComponent(folderName)}`,
           null,
-          {
-            headers: { Authorization: `Bearer ${this.authStore.token}` },
-          },
+          { headers: { Authorization: `Bearer ${this.authStore.token}` } },
         );
 
         await this.fetchFolders();

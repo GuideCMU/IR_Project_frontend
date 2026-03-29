@@ -179,19 +179,20 @@ watch(showBookmarks, async (isOpen) => {
 const fetchBookmarks = async () => {
   loadingBookmarks.value = true;
   try {
-    const res = await axios.get("http://localhost:8000/bookmarks", {
+    // 🌟 Use Port 5001
+    const res = await axios.get("http://127.0.0.1:5001/bookmarks", {
       headers: { Authorization: `Bearer ${authStore.token}` },
     });
 
-    // UC-006 Requirement: Rank bookmarks by user rating (highest to lowest)
+    // Sort by rating (Highest to Lowest) for UC-006
     const sortedData = res.data.sort((a, b) => b.rating - a.rating);
 
-    // Map backend data to match RecipeCard props
+    // Map database fields to the Card props
     bookmarks.value = sortedData.map((b) => ({
       recipe_id: b.recipe_id,
       title: b.recipe_title,
       image_url: b.recipe_image,
-      rating: b.rating,
+      rating: b.rating, // This shows YOUR personal rating
       category: "Saved 🔖",
       minutes: "-",
     }));
