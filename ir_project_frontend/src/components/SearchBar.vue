@@ -22,6 +22,7 @@
     <transition name="fade-slide">
       <div
         v-if="suggestedWord"
+        data-testid="suggestion-box"
         class="absolute left-8 top-full mt-3 bg-white border border-[#C05A3A]/20 px-5 py-3 rounded-2xl shadow-xl flex items-center gap-3 z-50"
       >
         <span class="text-xl">💡</span>
@@ -61,6 +62,9 @@ export default {
       clearTimeout(this.spellCheckTimer);
       this.suggestedWord = null;
 
+      // Handle null or undefined values
+      if (!newVal) return;
+
       const currentText = newVal.trim().toLowerCase();
 
       // ถ้าไม่ได้พิมพ์ หรือพิมพ์สั้นไป ยังไม่ต้องเช็ค
@@ -84,7 +88,7 @@ export default {
     },
     submitSearch() {
       this.suggestedWord = null;
-      if (this.query.trim()) {
+      if (this.query && this.query.trim()) {
         this.$emit("do-search", this.query);
       }
     },
